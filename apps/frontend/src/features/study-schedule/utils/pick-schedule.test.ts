@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import type { StudySchedule } from '../types';
-import { pickScheduleForStudy } from './pick-schedule';
+import { isStaleDraft, pickScheduleForStudy } from './pick-schedule';
 
 const make = (id: string, contestId: string | null): StudySchedule => ({
   id,
@@ -34,5 +34,18 @@ describe('pickScheduleForStudy', () => {
     assert.equal(pickScheduleForStudy(saved, make('rascunho', 'X'), null)?.id, 'rascunho');
     assert.equal(pickScheduleForStudy(saved, null, null)?.id, 'novo-b');
     assert.equal(pickScheduleForStudy([], null, null), null);
+  });
+});
+
+describe('isStaleDraft', () => {
+  it('descarta o rascunho de um cronograma que foi apagado no servidor', () => {
+    assert.equal(isStaleDraft(make('apagado', 'A'), saved), true);
+    assert.equal(isStaleDraft(make('apagado', 'A'), []), true);
+  });
+
+  it('mantém o rascunho salvo que ainda existe e o que nunca foi salvo', () => {
+    assert.equal(isStaleDraft(make('novo-a', 'A'), saved), false);
+    assert.equal(isStaleDraft({ ...make('x', 'A'), id: undefined }, []), false);
+    assert.equal(isStaleDraft(null, saved), false);
   });
 });

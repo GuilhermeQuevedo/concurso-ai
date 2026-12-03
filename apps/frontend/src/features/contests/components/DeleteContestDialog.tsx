@@ -65,8 +65,8 @@ export function DeleteContestDialog({ contestName, editalDocumentId, isDeleting,
           Tem certeza que deseja apagar?
         </h2>
         <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
-          Você vai apagar <strong className="text-gray-900 dark:text-white">{contestName}</strong>, com o checklist, as revisões
-          agendadas e as tarefas do calendário. Essa ação não pode ser desfeita.
+          Você vai apagar <strong className="text-gray-900 dark:text-white">{contestName}</strong>, com o checklist, o cronograma,
+          as revisões agendadas e as tarefas do calendário. Essa ação não pode ser desfeita.
         </p>
 
         <div className="mt-4 rounded-xl border border-gray-200 p-4 dark:border-gray-800">

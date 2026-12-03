@@ -238,7 +238,9 @@ export class ContestService {
     const documentIds = new Set(options.documentIds);
     if (options.deleteEdital && contest.editalDocumentId) documentIds.add(contest.editalDocumentId);
 
-    const [, removed] = await prisma.$transaction([
+    // O cronograma sai antes: a relação só zera o contestId, e ele ficaria órfão no calendário.
+    const [, , removed] = await prisma.$transaction([
+      prisma.studySchedule.deleteMany({ where: { contestId, userId } }),
       prisma.contest.delete({ where: { id: contestId } }),
       prisma.document.deleteMany({ where: { id: { in: [...documentIds] }, userId } }),
     ]);
