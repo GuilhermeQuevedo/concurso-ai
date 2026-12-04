@@ -4,7 +4,7 @@ import { useActiveStudy } from '@/features/active-study/active-study-context';
 
 import { studyScheduleService } from '../services/study-schedule.service';
 import type { StudySchedule } from '../types';
-import { pickScheduleForStudy } from '../utils/pick-schedule';
+import { isStaleDraft, pickScheduleForStudy } from '../utils/pick-schedule';
 import { clearDraft, isCreatingNew, readDraft, setCreatingNew, writeDraft } from '../utils/schedule-draft';
 
 // Estado da tela de cronograma: o que está aberto, a lista de salvos e o rascunho.
@@ -19,8 +19,11 @@ export function useScheduleSession(startFromContest: boolean) {
   useEffect(() => {
     const load = async () => {
       try {
-        const saved = await studyScheduleService.listSchedules().catch(() => [] as StudySchedule[]);
+        const listed = await studyScheduleService.listSchedules().catch(() => null);
+        const saved = listed ?? [];
         setSavedSchedules(saved);
+        // Só descarta quando a lista veio de verdade: sem rede, o rascunho é preservado.
+        if (listed && isStaleDraft(readDraft(), listed)) clearDraft();
         if (startFromContest || isCreatingNew()) return;
         setSchedule(pickScheduleForStudy(saved, readDraft(), activeContestId));
       } finally {
